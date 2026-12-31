@@ -6,6 +6,26 @@ locally stored profile data. The project demonstrates local embeddings,
 semantic search, metadata filtering, and local large language model (LLM)
 responses without sending application data to a hosted AI API.
 
+## Browser interface
+
+With the dependencies and Ollama models below installed, run
+`uvicorn main:app --host 127.0.0.1 --port 8000` and open
+[the local workspace](http://127.0.0.1:8000/). You can skip the profile build
+for this workflow. Try a sample, paste plain text, or choose a UTF-8 .txt file.
+Click **Index document**, enter a question and click **Ask**. Compare the
+generated answer with the original numbered paragraphs. The passages show
+retrieval evidence, not verified citations for every generated claim.
+
+The browser uses POST /documents followed by POST /query with JSON
+`{"document_id":"<returned document_id>","question":"Your question"}`.
+The UI scopes queries to the current upload and clears its selection on reload.
+The database persists in the server working directory. Maximum 50,000
+characters, 200 paragraphs, 3,000 characters per paragraph, 500 per question.
+
+**Local demonstration only.** Document IDs filter retrieval but provide no
+authentication. Do not expose the server or load sensitive documents.
+Treat uploaded text and generated answers as untrusted.
+
 ## Features
 
 - Local RAG pipeline: retrieve relevant text, augment the prompt, and generate
@@ -181,10 +201,9 @@ python build_knowledge_base.py
 Run the rebuild before restarting the API so the collection contains the
 latest source content.
 
-The build script uses deterministic IDs such as `chunk0`, while `/documents`
-uses IDs based on the submitted user name. Reusing the same user name and chunk
-indexes can cause duplicate-ID errors in ChromaDB; use unique user names or
-rebuild the database when replacing the sample data.
+Each POST to /documents creates a new document ID and stores a separate copy.
+Reindexing does not delete earlier versions. The original /ask endpoint can
+still search across versions and users.
 
 ## Troubleshooting
 
